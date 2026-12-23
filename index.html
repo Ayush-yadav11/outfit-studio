@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#0b0b0c" />
+<title>Outfit Studio — Myntra to Instagram</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%23e6d5b8%27/%3E%3C/svg%3E" />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark"></span>
+    <div>
+      <h1>Outfit Studio</h1>
+      <p>Myntra &rarr; Instagram</p>
+    </div>
+  </div>
+  <button class="mode-chip" id="modeChip" type="button">MOCK</button>
+</header>
+
+<main id="app">
+
+  <!-- 01 SOURCE -->
+  <section class="card" id="cardSource">
+    <div class="card-head"><span class="step">01</span><h2>Product</h2></div>
+
+    <label class="field">
+      <span class="field-label">Myntra link</span>
+      <input id="urlInput" type="url" inputmode="url" autocomplete="off" spellcheck="false"
+             placeholder="https://www.myntra.com/tshirts/…/11294022/buy" />
+    </label>
+    <div class="row">
+      <button class="btn ghost" id="parseBtn" type="button">Read link</button>
+      <button class="btn ghost" id="clearBtn" type="button">Clear</button>
+    </div>
+
+    <div class="meta-grid" id="metaGrid">
+      <label class="field"><span class="field-label">Brand</span><input id="brandInput" type="text" placeholder="Brand" /></label>
+      <label class="field"><span class="field-label">Price (₹)</span><input id="priceInput" type="text" inputmode="numeric" placeholder="219" /></label>
+      <label class="field wide"><span class="field-label">Product</span><input id="nameInput" type="text" placeholder="Product name" /></label>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="card-head sub"><h3>Product image</h3></div>
+    <p class="hint" id="fetchHint">
+      Myntra blocks automated fetches, so the app cannot pull the photo from the link itself.
+      On the Myntra app or site: long-press the product photo &rarr; <b>Copy image link</b>, then paste it here.
+      A screenshot works too.
+    </p>
+    <label class="field">
+      <span class="field-label">Image link</span>
+      <input id="imgUrlInput" type="url" inputmode="url" autocomplete="off" spellcheck="false"
+             placeholder="https://assets.myntassets.com/…jpg" />
+    </label>
+    <div class="row">
+      <button class="btn ghost" id="loadImgBtn" type="button">Load image</button>
+      <button class="btn ghost" id="pickFileBtn" type="button">Screenshot</button>
+      <button class="btn ghost" id="pasteBtn" type="button">Paste</button>
+    </div>
+    <input id="fileInput" type="file" accept="image/*" hidden />
+    <div class="dropzone" id="dropzone">Drop an image here</div>
+    <div class="status" id="sourceStatus" role="status"></div>
+  </section>
+
+  <!-- 02 CROP -->
+  <section class="card" id="cardCrop" hidden>
+    <div class="card-head"><span class="step">02</span><h2>Crop the garment</h2></div>
+    <div class="crop-stage" id="cropStage">
+      <canvas id="cropCanvas"></canvas>
+      <div class="crop-box" id="cropBox">
+        <span class="handle tl" data-h="tl"></span>
+        <span class="handle tr" data-h="tr"></span>
+        <span class="handle bl" data-h="bl"></span>
+        <span class="handle br" data-h="br"></span>
+      </div>
+    </div>
+    <div class="row">
+      <button class="btn ghost" id="autoCropBtn" type="button">Auto trim</button>
+      <button class="btn ghost" id="resetCropBtn" type="button">Reset</button>
+      <button class="btn ghost" id="useCropBtn" type="button">Use crop</button>
+    </div>
+    <div class="status" id="cropStatus" role="status"></div>
+  </section>
+
+  <!-- 03 RENDER -->
+  <section class="card" id="cardRender" hidden>
+    <div class="card-head"><span class="step">03</span><h2>Render</h2></div>
+
+    <div class="field">
+      <span class="field-label">Style</span>
+      <div class="chips" id="presetChips"></div>
+    </div>
+    <div class="field">
+      <span class="field-label">Frame</span>
+      <div class="chips" id="frameChips"></div>
+    </div>
+
+    <div class="model-row" id="modelRow">
+      <div class="model-thumb" id="modelThumb">none</div>
+      <div class="model-copy">
+        <b>Model photo</b>
+        <span>Optional. One photo locks the same face and body across every post.</span>
+      </div>
+      <button class="btn ghost small" id="modelBtn" type="button">Add</button>
+      <input id="modelInput" type="file" accept="image/*" hidden />
+    </div>
+
+    <label class="field toggle-row">
+      <span class="field-label">Brand text on the post</span>
+      <input type="checkbox" id="overlayToggle" checked />
+    </label>
+
+    <button class="btn primary" id="renderBtn" type="button">Render post</button>
+    <div class="progress" id="renderProgress" hidden><span></span></div>
+    <div class="status" id="renderStatus" role="status"></div>
+    <div class="render-out" id="renderOut" hidden>
+      <img id="renderImg" alt="Rendered post" />
+      <div class="row">
+        <button class="btn ghost" id="rerenderBtn" type="button">Re-render</button>
+        <button class="btn ghost" id="downloadRenderBtn" type="button">Download</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 CAPTION -->
+  <section class="card" id="cardCaption" hidden>
+    <div class="card-head"><span class="step">04</span><h2>Caption</h2></div>
+    <textarea id="captionInput" rows="5" placeholder="Caption goes here"></textarea>
+    <div class="chips" id="hashtagChips"></div>
+    <div class="row">
+      <button class="btn ghost" id="captionBtn" type="button">Regenerate</button>
+      <button class="btn primary" id="queueBtn" type="button">Add to queue</button>
+    </div>
+    <div class="status" id="captionStatus" role="status"></div>
+  </section>
+
+  <!-- QUEUE -->
+  <section class="card" id="cardQueue">
+    <div class="card-head"><span class="step">05</span><h2>Queue</h2><span class="count" id="queueCount">0</span></div>
+    <div id="queueList" class="queue-list"></div>
+    <p class="empty" id="queueEmpty">Nothing queued yet.</p>
+    <div class="row" id="queueActions" hidden>
+      <button class="btn ghost" id="exportAllBtn" type="button">Download all</button>
+      <button class="btn ghost" id="postBtn" type="button">How to post</button>
+    </div>
+  </section>
+
+  <section class="card muted-card">
+    <div class="card-head sub"><h3>How posting works</h3></div>
+    <p class="hint">
+      On your phone, <b>Share</b> on a queued post opens the system sheet, and Instagram is in it. That is the one-tap path
+      for a personal account.
+    </p>
+    <p class="hint">
+      Automatic posting needs an Instagram <b>Business or Creator</b> account linked to a Facebook Page, a Meta app with
+      <b>instagram_content_publish</b> approved, and the image hosted at a public URL. Personal accounts cannot post by API.
+    </p>
+  </section>
+
+  <div class="spacer"></div>
+</main>
+
+<!-- SETTINGS -->
+<div class="sheet" id="settingsSheet" hidden>
+  <div class="sheet-panel">
+    <div class="sheet-head">
+      <h2>Settings</h2>
+      <button class="icon-btn" id="closeSettings" type="button">Close</button>
+    </div>
+
+    <p class="hint">
+      Without a key the app runs in <b>mock</b> mode: real crops, real cutouts, studio-composited posts, template captions.
+      With a Google AI Studio key it renders the garment on a model and writes the captions with a model.
+    </p>
+
+    <label class="field">
+      <span class="field-label">Google AI Studio key</span>
+      <input id="keyInput" type="password" autocomplete="off" spellcheck="false" placeholder="AIza…" />
+    </label>
+    <div class="row">
+      <button class="btn ghost" id="saveKeyBtn" type="button">Save and check</button>
+      <button class="btn ghost" id="clearKeyBtn" type="button">Remove</button>
+    </div>
+    <p class="hint">Stored in this browser only. Get one at <b>aistudio.google.com/apikey</b>. The key never leaves your device except in calls to Google.</p>
+
+    <div id="modelFields" hidden>
+      <label class="field">
+        <span class="field-label">Image model</span>
+        <select id="imageModelSelect"></select>
+      </label>
+      <label class="field">
+        <span class="field-label">Text model</span>
+        <select id="textModelSelect"></select>
+      </label>
+    </div>
+
+    <div class="divider"></div>
+    <div class="row">
+      <button class="btn ghost" id="wipeBtn" type="button">Clear all data</button>
+    </div>
+    <p class="hint" id="storageNote"></p>
+  </div>
+</div>
+
+<script src="studio.js"></script>
+<script src="ai.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
